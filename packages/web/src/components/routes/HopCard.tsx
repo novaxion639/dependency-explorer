@@ -57,7 +57,7 @@ function FlowSides({ flow, lanes }: { flow: ServiceFlow; lanes: string[] }) {
   )
 }
 
-export function HopCard({ hop, data }: { hop: Hop; data: Dataset }) {
+export function HopCard({ hop, data, backed }: { hop: Hop; data: Dataset; backed: boolean }) {
   const title = `${hop.from} → ${hop.to}`
   const { step } = hop
   const flow = step ? data.map.flows.find(candidate => candidate.id === step.flowId) : undefined
@@ -85,7 +85,7 @@ export function HopCard({ hop, data }: { hop: Hop; data: Dataset }) {
         {hop.connections.map(connection => <li key={connectionKey(connection)} className={styles.muted}>{connection.description}</li>)}
       </ul>
       {carriesResources(hop) && <Carriers hop={hop} data={data} />}
-      {flow && step && <FlowSides flow={flow} lanes={[step.fromLane, step.toLane]} />}
+      {backed && flow && step && <FlowSides flow={flow} lanes={[step.fromLane, step.toLane]} />}
     </article>
   )
 }

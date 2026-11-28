@@ -45,7 +45,7 @@ const autoPlanningFlow = {
 
 const routeServices = [
   service(FRONT, 'vue-frontend'),
-  service(APP, 'rails-monolith'),
+  service(APP, 'rails-monolith', [endpoint('users', 'GET', '/v3/api/automatic_scheduling/users')]),
   service(SCHED, 'typescript-microservice', [endpoint('compute', 'POST', '/automatic_assignment/compute')]),
   service(PUNCH, 'typescript-microservice'),
   service(EMPLOYEES, 'typescript-microservice'),
@@ -54,7 +54,7 @@ const routeServices = [
 
 const routeConnections = [
   connection(FRONT, SCHED, 'rest', ['compute']),
-  connection(SCHED, APP, 'rest'),
+  connection(SCHED, APP, 'rest', ['users']),
   connection(SCHED, APP, 'cdc'),
   connection(APP, PUNCH, 'sqs'),
   connection(PUNCH, WS, 'sqs'),

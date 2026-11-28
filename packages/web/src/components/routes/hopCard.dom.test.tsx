@@ -11,8 +11,8 @@ const map = routeDataset.map
 const firstHop = (from: string, to: string) => findRoutes(map, from, to).forward[0].hops[0]
 const replyHop = findRoutes(map, FRONT, SCHED).backward[0].hops[0]
 const punchToWs = findRoutes(map, APP, EMPLOYEES).forward[0].hops[1]
-const renderCard = (hop: Hop) => {
-  renderInApp(<HopCard hop={hop} data={routeDataset} />, `?page=routes&a=${hop.from}&b=${hop.to}`)
+const renderCard = (hop: Hop, backed = true) => {
+  renderInApp(<HopCard hop={hop} data={routeDataset} backed={backed} />, `?page=routes&a=${hop.from}&b=${hop.to}`)
   return screen.getByRole('article', { name: `${hop.from} → ${hop.to}` })
 }
 const noop = () => {}
@@ -64,9 +64,10 @@ describe('HopCard', () => {
 
   it("shows a queue's dead-letter queue", () => {
     const card = renderCard(firstHop(APP, PUNCH))
-    const queue = within(within(card).getByRole('list', { name: 'Carried by' })).getByRole('link', { name: 'sqs:shiftsQueue' }).closest('li')
+    const carried = within(card).getByRole('list', { name: 'Carried by' })
 
-    expect(queue && within(queue).getByRole('link', { name: 'sqs:shiftsQueueDlq' })).toBeTruthy()
+    expect(within(carried).getByRole('link', { name: 'sqs:shiftsQueueDlq' })).toBeTruthy()
+    expect(within(carried).getByText('dead letters to')).toBeTruthy()
   })
 
   it('says when no carrier is known', () => {
@@ -74,6 +75,19 @@ describe('HopCard', () => {
 
     expect([punchToWs.from, punchToWs.to]).toEqual([PUNCH, WS])
     expect(within(card).getByText('Carrying resource not found in the dataset')).toBeTruthy()
+  })
+
+  it('shows the endpoints and the carriers of a merged rest and cdc hop together', () => {
+    const card = renderCard(firstHop(SCHED, APP))
+
+    expect(within(card).getByRole('link', { name: 'GET /v3/api/automatic_scheduling/users' })).toBeTruthy()
+    expect(within(card).getByRole('list', { name: 'Carried by' })).toBeTruthy()
+  })
+
+  it('shows no flow infra on a hop its route does not take through a flow', () => {
+    const card = renderCard(firstHop(SCHED, APP), false)
+
+    expect(within(card).queryByRole('heading', { name: 'Each side for this hop' })).toBeNull()
   })
 
   it('shows what each side touches in the flow', () => {
@@ -86,9 +100,10 @@ describe('HopCard', () => {
 describe('pair resources', () => {
   it('lists the resources both points share', () => {
     renderInApp(<RoutesPage data={routeDataset} a={SCHED} b={APP} onPick={noop} />)
-    const shared = within(screen.getByRole('region', { name: 'Shared resources' })).getByRole('link', { name: USERS }).closest('li')
+    const shared = screen.getByRole('region', { name: 'Shared resources' })
 
-    expect(shared?.textContent).toContain(`${SCHED} reads · ${APP} writes`)
+    expect(within(shared).getByRole('link', { name: USERS })).toBeTruthy()
+    expect(within(shared).getAllByText(`${SCHED} reads · ${APP} writes`).length).toBeGreaterThan(0)
   })
 
   it('folds what each end relies on', () => {

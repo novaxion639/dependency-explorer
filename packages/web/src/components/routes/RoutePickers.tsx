@@ -15,7 +15,7 @@ export function RoutePickers({ names, a, b, onPick }: Props) {
   const choose = (nextFrom: string | null, nextTo: string | null) => {
     setFrom(nextFrom)
     setTo(nextTo)
-    if (nextFrom && nextTo) {
+    if ((nextFrom && nextTo) || (a && b)) {
       onPick(nextFrom, nextTo)
     }
   }

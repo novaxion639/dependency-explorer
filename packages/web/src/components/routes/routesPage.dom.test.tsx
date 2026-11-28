@@ -39,6 +39,15 @@ describe('RoutesPage', () => {
     expect(onPick).toHaveBeenCalledWith(FRONT, SCHED)
   })
 
+  it('drops the pair when a picker is cleared', async () => {
+    const onPick = vi.fn()
+    renderInApp(<RoutesPage data={routeDataset} a={FRONT} b={SCHED} onPick={onPick} />)
+
+    await userEvent.clear(screen.getByRole('combobox', { name: 'To' }))
+
+    expect(onPick).toHaveBeenCalledWith(FRONT, null)
+  })
+
   it('renders both directions', () => {
     renderInApp(<RoutesPage data={routeDataset} a={FRONT} b={SCHED} onPick={noop} />)
 

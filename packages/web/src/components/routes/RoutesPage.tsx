@@ -36,7 +36,7 @@ function RouteItem({ route, data }: { route: PairRoute; data: Dataset }) {
         </p>
       )}
       <ol aria-label="Hops" className={styles.hops}>
-        {route.hops.map(hop => <li key={hop.to}><HopCard hop={hop} data={data} /></li>)}
+        {route.hops.map(hop => <li key={hop.to}><HopCard hop={hop} data={data} backed={route.flows.length > 0} /></li>)}
       </ol>
     </li>
   )
