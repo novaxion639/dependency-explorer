@@ -3,9 +3,9 @@ import { WRITE_EVENTS, type WriteEvent } from '@dependency-explorer/data'
 import { MONOLITH } from '../diagram/layouts/ids'
 import type { Renderer } from '../diagram/model'
 
-export type Page = 'home' | 'areas' | 'microservices' | 'monolith' | 'flows' | 'resources' | 'impact' | 'ownership'
+export type Page = 'home' | 'areas' | 'microservices' | 'monolith' | 'flows' | 'resources' | 'impact' | 'ownership' | 'routes'
 
-const PAGES: readonly Page[] = ['home', 'areas', 'microservices', 'monolith', 'flows', 'resources', 'impact', 'ownership']
+const PAGES: readonly Page[] = ['home', 'areas', 'microservices', 'monolith', 'flows', 'resources', 'impact', 'ownership', 'routes']
 const RENDERERS: readonly Renderer[] = ['react-flow', 'svg']
 const LEGACY_VIEW_PAGE: Record<string, Page> = { areas: 'areas', domains: 'areas', context: 'microservices', services: 'microservices', resources: 'resources', teams: 'ownership' }
 
@@ -38,14 +38,16 @@ export interface UrlState {
   rsort: string | null
   orphans: boolean
   cycles: boolean
+  a: string | null
+  b: string | null
   /** A permalink param that did not resolve — rendered as a banner, never serialized */
-  notFound: { param: 'area' | 'term' | 'flow' | 's' | 'resource' | 'blast'; value: string } | null
+  notFound: { param: 'area' | 'term' | 'flow' | 's' | 'resource' | 'blast' | 'a' | 'b'; value: string } | null
 }
 
 const EDGE_SEP = '~'
 export const EDGE_LIST_SEP = ','
 
-const NAVIGATION_KEYS = ['page', 'area', 's', 'team', 'flows', 'flow', 'edge', 'drawer', 'flag', 'file', 'resource', 'blast'] as const
+const NAVIGATION_KEYS = ['page', 'area', 's', 'team', 'flows', 'flow', 'edge', 'drawer', 'flag', 'file', 'resource', 'blast', 'a', 'b'] as const
 
 export function edgeKey(from: string, to: string, protocol: string): string {
   return [from, to, protocol].join(EDGE_SEP)
@@ -114,13 +116,15 @@ export function parseUrl(search: string): UrlState {
     rsort: p.get('rsort'),
     orphans: p.get('orphans') === '1',
     cycles: p.get('cycles') === '1',
+    a: p.get('a'),
+    b: p.get('b'),
     notFound: null,
   }
 }
 
-type PageKey = 's' | 'area' | 'term' | 'team' | 'blast' | 'flows' | 'flow' | 'unit' | 'chapter' | 'edge' | 'drawer' | 'ep' | 'flag' | 'file' | 'resource' | 'event' | 'listener' | 'lev' | 'lkind' | 'lgrade' | 'rkind' | 'rowner' | 'rsort' | 'orphans' | 'cycles'
+type PageKey = 's' | 'area' | 'term' | 'team' | 'blast' | 'flows' | 'flow' | 'unit' | 'chapter' | 'edge' | 'drawer' | 'ep' | 'flag' | 'file' | 'resource' | 'event' | 'listener' | 'lev' | 'lkind' | 'lgrade' | 'rkind' | 'rowner' | 'rsort' | 'orphans' | 'cycles' | 'a' | 'b'
 
-const KEY_ORDER: readonly PageKey[] = ['s', 'area', 'term', 'team', 'blast', 'flows', 'flow', 'unit', 'chapter', 'edge', 'drawer', 'ep', 'flag', 'file', 'resource', 'event', 'listener', 'lev', 'lkind', 'lgrade', 'rkind', 'rowner', 'rsort', 'orphans', 'cycles']
+const KEY_ORDER: readonly PageKey[] = ['s', 'area', 'term', 'team', 'blast', 'flows', 'flow', 'unit', 'chapter', 'edge', 'drawer', 'ep', 'flag', 'file', 'resource', 'event', 'listener', 'lev', 'lkind', 'lgrade', 'rkind', 'rowner', 'rsort', 'orphans', 'cycles', 'a', 'b']
 const ARCHITECTURE_KEYS: readonly PageKey[] = ['s', 'area', 'edge', 'drawer', 'ep']
 const PAGE_KEYS: Record<Page, readonly PageKey[]> = {
   home: [],
@@ -131,6 +135,7 @@ const PAGE_KEYS: Record<Page, readonly PageKey[]> = {
   resources: ['resource', 'event', 'listener', 'lev', 'lkind', 'lgrade', 'rkind', 'rowner', 'rsort', 'orphans', 'cycles'],
   impact: ['blast'],
   ownership: ['team'],
+  routes: ['a', 'b', 'drawer', 'ep'],
 }
 const PARENT_KEY: Partial<Record<PageKey, PageKey>> = { term: 'area', unit: 'flow', chapter: 'flow', ep: 'drawer', event: 'resource', listener: 'resource', lev: 'resource', lkind: 'resource', lgrade: 'resource' }
 
@@ -157,7 +162,7 @@ export function toQueryString(state: UrlState): string {
 }
 
 export function pagePatch(page: Page): Partial<UrlState> {
-  return { page, s: null, area: null, term: null, team: null, blast: null, flows: null, flow: null, unit: null, chapter: null, edge: null, drawer: null, ep: null, flag: null, file: null, resource: null, event: null, listener: null, lev: null, lkind: null, lgrade: null, rkind: null, rowner: null, rsort: null, orphans: false, cycles: false }
+  return { page, s: null, area: null, term: null, team: null, blast: null, flows: null, flow: null, unit: null, chapter: null, edge: null, drawer: null, ep: null, flag: null, file: null, resource: null, event: null, listener: null, lev: null, lkind: null, lgrade: null, rkind: null, rowner: null, rsort: null, orphans: false, cycles: false, a: null, b: null }
 }
 
 export function selectServicePatch(name: string): Partial<UrlState> {
@@ -168,6 +173,7 @@ export const resourcePatch = (id: string): Partial<UrlState> => ({ ...pagePatch(
 export const flowPatch = (id: string): Partial<UrlState> => ({ ...pagePatch('flows'), flow: id })
 export const areaPatch = (id: string): Partial<UrlState> => ({ ...pagePatch('areas'), area: id })
 export const filePatch = (key: string): Partial<UrlState> => ({ ...pagePatch('flows'), file: key })
+export const pairRoutesPatch = (a: string, b: string | null = null): Partial<UrlState> => ({ ...pagePatch('routes'), a, b })
 export const routePatch = (id: string): Partial<UrlState> => ({ ...pagePatch('monolith'), drawer: MONOLITH, ep: id })
 
 export function canGoBack(state: unknown): boolean {

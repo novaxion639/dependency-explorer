@@ -6,11 +6,11 @@ The web app (`packages/web`): a static React SPA over the dataset. Every page st
 
 A question-first home: a search box over the ⌘K index, plus four entry tiles (The monolith, The microservices, Key flows, Change impact). A left rail groups the pages by question:
 
-- **Understand:** Product areas, Architecture › Monolith / Microservices, Flows.
+- **Understand:** Product areas, Architecture › Monolith / Microservices, Flows, Routes.
 - **Change:** Resources, Impact.
 - **People:** Ownership.
 
-The header is an `SkAppBar`. A breadcrumb and a right-hand detail panel for connections and endpoints complete the frame; the rail and the breadcrumb have no DS equivalent and read every value, weights and layers included, from the DS tokens. The visual style is the Skello brand from `@skelloapp/skello-ds-web` ([ADR-0012](../adr/0012-skello-design-system.md)): Gellix, white surfaces, the DS semantic colours, with meaning carried by line style and colour kept for highlights and failure effects. `src/styles/ThemeBridge.tsx` writes the DS theme onto the app's CSS custom properties, so the CSS modules, the diagrams and the image export all read the DS values (diagram colours and weights come only from these properties, which a test enforces; diagram font sizes stay numeric because the layouts measure text with them); it also sizes the DS type variants from `--text-*`, so DS components scale with present mode. Controls are DS components (`SkButton`, `SkIconButton`, `SkSimpleTable` for the monolith ranking, `SkAccordion` for endpoint rows, platform code locations and a flow's extra description and domain rules, `SkChip` for area and entity chips, `SkTag` for service type tags, `SkTextField`, `SkSelect`, `SkCheckbox`, `SkBanner` for the outdated-link warning, `SkKeyboardShortcut` for ⌘K, and `SkSegmentedButton` for the renderer, monolith view, impact filter and cascade event switches: arrow keys move focus, Enter or a click selects); keyboard focus draws a 2px outline, which the DS buttons do not draw themselves. At phone width the rail opens from a Menu button.
+The header is an `SkAppBar`. A breadcrumb and a right-hand detail panel for connections and endpoints complete the frame; the rail and the breadcrumb have no DS equivalent and read every value, weights and layers included, from the DS tokens. The visual style is the Skello brand from `@skelloapp/skello-ds-web` ([ADR-0012](../adr/0012-skello-design-system.md)): Gellix, white surfaces, the DS semantic colours, with meaning carried by line style and colour kept for highlights and failure effects. `src/styles/ThemeBridge.tsx` writes the DS theme onto the app's CSS custom properties, so the CSS modules, the diagrams and the image export all read the DS values (diagram colours and weights come only from these properties, which a test enforces; diagram font sizes stay numeric because the layouts measure text with them); it also sizes the DS type variants from `--text-*`, so DS components scale with present mode. Controls are DS components (`SkButton`, `SkIconButton`, `SkSimpleTable` for the monolith ranking, `SkAccordion` for endpoint rows, platform code locations and a flow's extra description and domain rules, `SkChip` for area and entity chips, `SkTag` for service type tags, `SkTextField`, `SkAutocomplete` for the route pickers, `SkSelect`, `SkCheckbox`, `SkBanner` for the outdated-link warning, `SkKeyboardShortcut` for ⌘K, and `SkSegmentedButton` for the renderer, monolith view, impact filter and cascade event switches: arrow keys move focus, Enter or a click selects); keyboard focus draws a 2px outline, which the DS buttons do not draw themselves. At phone width the rail opens from a Menu button.
 
 **Errors:** a page or panel that fails to render is replaced by an error banner naming the cause, with a Go home action; the header, rail and search keep working, and the next navigation renders normally.
 
@@ -114,6 +114,27 @@ The overlay is served by `pnpm dev` and `pnpm preview` only, from the gitignored
 
 The Connections view (`&s=skello-app`) shows skello-app's service views. Clicking an area opens its slice in the detail panel: controllers by route count, monolith tables, the services it calls, and its flows.
 
+## Routes
+
+`?page=routes&a=<point>&b=<point>` answers how two points connect: the front, the monolith or any service. A service header's **Routes to…** action opens it with that service as `a`. With `a` or `b` missing, the page shows its two pickers, From and To, and nothing else; picking both writes the URL.
+
+**Routes.** A route is a path of 1 to 3 hops that visits no point twice. A hop follows a connection of the map, or a flow step with no connection in its direction (an HTTP response or a WebSocket push back to the front). Every connection between the same two points merges into one hop, so a route is one sequence of points whatever the protocols. Routes show in two groups, A → B and B → A, each ranked:
+1. flow-backed routes, whose hops match one flow's steps in step order, labelled with each flow taking them;
+2. the direct route;
+3. the others by hop count, then by the points they pass.
+
+Flow-backed routes and the direct route always show; the other routes show 5 per group, and "Show N more routes" reveals the rest.
+
+**Strip and hop cards.** Each route is a strip of linked points with each hop's protocols between them, followed by one card per hop:
+- the hop, and each connection's protocol, sync or async, and auth type; a step-only hop reads "described by the flow, no mapped connection";
+- What passes: the flow step's wording first, then the endpoints the connections use (each opening the endpoint drawer), then each connection's description;
+- Carried by, on sqs, sns, kinesis, cdc, mongodb, postgresql and s3 hops only: the resources one end writes, produces or feeds and the other reads or consumes, matched in either direction, since cdc, mongodb, postgresql and s3 connections point from the reader to the owner. A queue shows its dead-letter queue. The card lists 5 and links "and N more" to the resources index filtered on the owner most of them share; with none found it reads "Carrying resource not found in the dataset";
+- Each side for this hop, on a flow-backed hop: the flow's infra nodes attached to each step end's lane, lane variant kept (`skello-app (data)`).
+
+**Under the groups.** Shared resources lists what both points relate to, with each side's relations ("svc-automatic-scheduling reads · skello-app writes"). A collapsed section per point ("skello-app reads and writes N resources") shows its declared stores and every resource it has a relation to.
+
+**No route.** With no route in either direction the page reads "No route of 3 hops or fewer between A and B", followed by the flows whose steps name both points, then the shared resources.
+
 ## Resource pages
 
 The resources index keeps its filters in the URL: `&rkind`, `&rowner`, `&rsort`, `&orphans=1` (not in any flow) and `&cycles=1`, so Back from a resource restores them.
@@ -206,16 +227,17 @@ Every view state is encoded in the query string, never in a path segment, so the
 | `?page=resources&rkind=table&rowner=…&rsort=listeners&orphans=1&cycles=1` | the resources index with its filters and sort |
 | `?page=impact&blast=svc-users` | the impact of a failing service or resource |
 | `?page=ownership&team=team-salsa` | ownership, with a team focused |
+| `?page=routes&a=svc-punch&b=svc-employees` | the routes between two points |
 
 Keys added to a page:
-- the detail panel: `edge` (one or more `from~to~protocol` keys joined by `,`), `drawer` (a service), `ep` (an endpoint);
+- the detail panel: `edge` (one or more `from~to~protocol` keys joined by `,`), `drawer` (a service), `ep` (an endpoint); the routes page keeps `drawer` and `ep`;
 - a flow page: `unit` (a code unit or store, in the panel) and `chapter` (a story step);
 - a resource page: `event`, `listener`, `lev`, `lkind`, `lgrade` ([Table listeners](#table-listeners));
 - every page: `present=1` (present mode) and `renderer=svg` (React Flow when absent).
 
 Older links still open the equivalent page: `?view=…`, a bare `?s=…`, `?flow=…`, `?blast=1&s=…`, `&detail=code|sequence`.
 
-**Outdated links:** a key that does not resolve against the dataset (an unknown service, a retired flow) is dropped, and the first one names itself in a banner.
+**Outdated links:** a key that does not resolve against the dataset (an unknown service, a retired flow) is dropped, and the first one names itself in a banner. A routes `b` equal to its `a` is dropped the same way.
 
 **History:** picks (a new page, area, service, flow, connection or impact origin) push a history entry, so Back undoes them; closing a panel replaces the entry. A URL keeps only the keys its page uses.
 

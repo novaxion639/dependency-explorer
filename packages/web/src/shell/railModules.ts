@@ -17,6 +17,7 @@ export const RAIL: RailGroup[] = [
         ],
       },
       { label: 'Flows', hint: 'How a feature runs', page: 'flows' },
+      { label: 'Routes', hint: 'How two points connect', page: 'routes' },
     ],
   },
   {

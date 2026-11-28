@@ -26,7 +26,7 @@ export function panelFor(url: UrlState): Panel {
   if (first) {
     return { kind: 'edge', connection: first }
   }
-  const service = (architecture || url.page === 'flows') && url.drawer ? map.services.find(s => s.name === url.drawer) : undefined
+  const service = (architecture || url.page === 'flows' || url.page === 'routes') && url.drawer ? map.services.find(s => s.name === url.drawer) : undefined
   if (service) {
     return { kind: 'endpoints', service, highlight: url.ep }
   }

@@ -95,6 +95,14 @@ export function validateUrlState(st: UrlState): UrlState {
     notFound = notFound ?? { param: 'blast', value: next.blast }
     next.blast = null
   }
+  if (next.a && !serviceNames.has(next.a)) {
+    notFound = notFound ?? { param: 'a', value: next.a }
+    next.a = null
+  }
+  if (next.b && (!serviceNames.has(next.b) || next.b === next.a)) {
+    notFound = notFound ?? { param: 'b', value: next.b }
+    next.b = null
+  }
   if (next.page === 'microservices' && next.s === MONOLITH) {
     next.page = 'monolith'
   }

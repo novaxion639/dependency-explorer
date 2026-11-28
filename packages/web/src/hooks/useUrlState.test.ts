@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseUrl, toQueryString, isNavigation, commitPatch, selectServicePatch, pagePatch, canGoBack } from './useUrlState'
+import { parseUrl, toQueryString, isNavigation, commitPatch, selectServicePatch, pagePatch, canGoBack, pairRoutesPatch } from './useUrlState'
 
 describe('parseUrl', () => {
   it('lands on home with no params', () => {
@@ -260,5 +260,23 @@ describe('resource index params', () => {
 
   it('drops the resource filters on another page', () => {
     expect(toQueryString({ ...parseUrl('?page=resources&rkind=table&orphans=1'), ...pagePatch('flows') })).toBe('page=flows')
+  })
+})
+
+describe('routes page', () => {
+  it('round-trips a routes permalink', () => {
+    expect(toQueryString(parseUrl('?page=routes&a=svc-punch&b=skello-app'))).toBe('page=routes&a=svc-punch&b=skello-app')
+  })
+
+  it('drops a and b when leaving the page', () => {
+    expect(pagePatch('flows')).toMatchObject({ a: null, b: null })
+  })
+
+  it('opens the routes page from a point', () => {
+    expect(toQueryString({ ...parseUrl(''), ...pairRoutesPatch('svc-punch') })).toBe('page=routes&a=svc-punch')
+  })
+
+  it('pushes a picked pair', () => {
+    expect(isNavigation(parseUrl('?page=routes'), { a: 'svc-punch', b: 'skello-app' })).toBe(true)
   })
 })

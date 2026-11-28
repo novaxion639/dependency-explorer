@@ -52,5 +52,7 @@ export function breadcrumb(st: UrlState): Crumb[] {
       return linkAllButLast([root('Impact', 'impact'), ...(st.blast ? [{ label: st.blast, patch: {} }] : [])])
     case 'ownership':
       return linkAllButLast([root('Ownership', 'ownership'), ...(st.team ? [{ label: teamName.get(st.team) ?? st.team, patch: {} }] : [])])
+    case 'routes':
+      return linkAllButLast([root('Routes', 'routes'), ...(st.a && st.b ? [{ label: `${st.a} → ${st.b}`, patch: {} }] : [])])
   }
 }
