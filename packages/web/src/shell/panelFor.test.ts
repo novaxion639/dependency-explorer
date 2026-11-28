@@ -24,6 +24,10 @@ describe('panelFor', () => {
     expect(panelFor(parseUrl('?page=microservices&drawer=svc-punch&ep=e1'))).toMatchObject({ kind: 'endpoints', highlight: 'e1', service: { name: 'svc-punch' } })
   })
 
+  it('opens the endpoint drawer on the routes page', () => {
+    expect(panelFor(parseUrl('?page=routes&a=svc-punch&b=skello-app&drawer=svc-punch&ep=e1'))).toMatchObject({ kind: 'endpoints', highlight: 'e1' })
+  })
+
   it('shows an area slice on the architecture pages', () => {
     expect(panelFor(parseUrl('?page=monolith&area=planning')).kind).toBe('slice')
   })

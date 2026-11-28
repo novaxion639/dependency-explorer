@@ -1,9 +1,9 @@
 import { stepService } from '@dependency-explorer/data'
 import type { ConnectivityMap, ServiceConnection, ServiceFlow } from '@dependency-explorer/data'
 
-export const ROUTE_HOP_LIMIT = 3
+const ROUTE_HOP_LIMIT = 3
 
-export interface HopStep { flowId: string; flowName: string; action: string; fromLane: string; toLane: string }
+interface HopStep { flowId: string; flowName: string; action: string; fromLane: string; toLane: string }
 export interface Hop { from: string; to: string; connections: ServiceConnection[]; step: HopStep | null }
 export interface PairRoute { points: string[]; hops: Hop[]; flows: Array<{ id: string; name: string }> }
 export interface RouteGroups { forward: PairRoute[]; backward: PairRoute[] }

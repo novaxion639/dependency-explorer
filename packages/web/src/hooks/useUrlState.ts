@@ -135,7 +135,7 @@ const PAGE_KEYS: Record<Page, readonly PageKey[]> = {
   resources: ['resource', 'event', 'listener', 'lev', 'lkind', 'lgrade', 'rkind', 'rowner', 'rsort', 'orphans', 'cycles'],
   impact: ['blast'],
   ownership: ['team'],
-  routes: ['a', 'b'],
+  routes: ['a', 'b', 'drawer', 'ep'],
 }
 const PARENT_KEY: Partial<Record<PageKey, PageKey>> = { term: 'area', unit: 'flow', chapter: 'flow', ep: 'drawer', event: 'resource', listener: 'resource', lev: 'resource', lkind: 'resource', lgrade: 'resource' }
 

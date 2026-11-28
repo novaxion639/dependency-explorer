@@ -6,11 +6,14 @@ import { NavLink } from '../../shell/NavLink'
 import type { Dataset } from '../../utils/dataset'
 import { findRoutes, type PairRoute } from '../../utils/pairRoutes'
 import { plural } from '../../utils/plural'
+import { HopCard } from './HopCard'
+import { ReliedOn } from './ReliedOn'
 import { RoutePickers } from './RoutePickers'
 import { RouteStrip } from './RouteStrip'
+import { SharedResources } from './SharedResources'
 import styles from './routes.module.css'
 
-export const OTHER_ROUTES_SHOWN = 5
+const OTHER_ROUTES_SHOWN = 5
 
 interface Props {
   data: Dataset
@@ -21,7 +24,7 @@ interface Props {
 
 const isPinned = (route: PairRoute) => route.flows.length > 0 || route.hops.length === 1
 
-function RouteItem({ route }: { route: PairRoute }) {
+function RouteItem({ route, data }: { route: PairRoute; data: Dataset }) {
   return (
     <li className={styles.route}>
       <RouteStrip route={route} />
@@ -32,11 +35,14 @@ function RouteItem({ route }: { route: PairRoute }) {
           ))}
         </p>
       )}
+      <ol aria-label="Hops" className={styles.hops}>
+        {route.hops.map(hop => <li key={hop.to}><HopCard hop={hop} data={data} /></li>)}
+      </ol>
     </li>
   )
 }
 
-function RouteGroup({ from, to, routes }: { from: string; to: string; routes: PairRoute[] }) {
+function RouteGroup({ from, to, routes, data }: { from: string; to: string; routes: PairRoute[]; data: Dataset }) {
   const [showAll, setShowAll] = useState(false)
   const limit = routes.filter(isPinned).length + OTHER_ROUTES_SHOWN
   const shown = showAll ? routes : routes.slice(0, limit)
@@ -46,7 +52,7 @@ function RouteGroup({ from, to, routes }: { from: string; to: string; routes: Pa
       <h2>{from} → {to}</h2>
       {routes.length === 0 && <p className={styles.muted}>No route of 3 hops or fewer in this direction.</p>}
       <ol className={styles.routes}>
-        {shown.map(route => <RouteItem key={route.points.join('>')} route={route} />)}
+        {shown.map(route => <RouteItem key={route.points.join('>')} route={route} data={data} />)}
       </ol>
       {hidden > 0 && <SkButton variant="text" size="small" className={styles.more} onClick={() => setShowAll(true)}>Show {plural(hidden, 'more route')}</SkButton>}
     </section>
@@ -72,13 +78,20 @@ function NoRoute({ data, a, b }: { data: Dataset; a: string; b: string }) {
 
 function PairRoutes({ data, a, b }: { data: Dataset; a: string; b: string }) {
   const { forward, backward } = findRoutes(data.map, a, b)
-  if (forward.length === 0 && backward.length === 0) {
-    return <NoRoute data={data} a={a} b={b} />
-  }
   return (
     <>
-      <RouteGroup key={`${a}>${b}`} from={a} to={b} routes={forward} />
-      <RouteGroup key={`${b}>${a}`} from={b} to={a} routes={backward} />
+      {forward.length === 0 && backward.length === 0 && <NoRoute data={data} a={a} b={b} />}
+      {(forward.length > 0 || backward.length > 0) && (
+        <>
+          <RouteGroup key={`${a}>${b}`} from={a} to={b} routes={forward} data={data} />
+          <RouteGroup key={`${b}>${a}`} from={b} to={a} routes={backward} data={data} />
+        </>
+      )}
+      <SharedResources data={data} a={a} b={b} />
+      <div className={styles.relied}>
+        <ReliedOn data={data} service={a} />
+        <ReliedOn data={data} service={b} />
+      </div>
     </>
   )
 }

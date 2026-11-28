@@ -4,7 +4,7 @@ import { NavLink } from '../../shell/NavLink'
 import type { Hop, PairRoute } from '../../utils/pairRoutes'
 import styles from './routes.module.css'
 
-export const hopProtocols = (hop: Hop): string[] => [...new Set(hop.connections.map(connection => connection.protocol))]
+const hopProtocols = (hop: Hop): string[] => [...new Set(hop.connections.map(connection => connection.protocol))]
 
 export function RouteStrip({ route }: { route: PairRoute }) {
   return (
