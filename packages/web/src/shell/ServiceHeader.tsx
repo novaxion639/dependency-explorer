@@ -1,6 +1,8 @@
 import type { ConnectivityService } from '@dependency-explorer/data'
 import { ServiceStores } from '../components/resources/ServiceStores'
+import { pairRoutesPatch } from '../hooks/useUrlState'
 import { dataset, map } from './dataIndexes'
+import { NavLink } from './NavLink'
 import styles from './ServiceHeader.module.css'
 import { SkButton } from '@skelloapp/skello-ds-web'
 
@@ -32,6 +34,7 @@ export function ServiceHeader({ service, onBlast }: Props) {
         <div><dt>endpoints</dt><dd>{service.endpoints.length}</dd></div>
       </dl>
       <SkButton variant="outlined" size="small" color="error" onClick={onBlast}>If this is down…</SkButton>
+      <NavLink patch={pairRoutesPatch(service.name)}>Routes to…</NavLink>
     </section>
   )
 }

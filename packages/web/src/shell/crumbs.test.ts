@@ -14,6 +14,8 @@ describe('breadcrumb', () => {
     expect(labels('?page=flows&flow=shift-creation')).toEqual(['Flows', 'Shift Creation'])
     expect(labels('?page=resources&resource=pg:skello_production.shifts')).toEqual(['Resources', 'shifts'])
     expect(labels('?page=impact&blast=svc-requests')).toEqual(['Impact', 'svc-requests'])
+    expect(labels('?page=routes&a=svc-punch&b=skello-app')).toEqual(['Routes', 'svc-punch → skello-app'])
+    expect(labels('?page=routes&a=svc-punch')).toEqual(['Routes'])
   })
   it('links every crumb but the last and the Architecture heading', () => {
     const crumbs = breadcrumb(parseUrl('?page=microservices&s=svc-punch'))

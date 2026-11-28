@@ -68,3 +68,17 @@ describe('resource index params', () => {
     expect([st.rkind, st.rowner, st.rsort]).toEqual(['table', null, null])
   })
 })
+
+describe('routes page keys', () => {
+  it('flags an unknown point', () => {
+    const st = validateUrlState(parseUrl('?page=routes&a=svc-nope&b=skello-app'))
+
+    expect([st.a, st.b, st.notFound]).toEqual([null, 'skello-app', { param: 'a', value: 'svc-nope' }])
+  })
+
+  it('flags a pair that is one point', () => {
+    const st = validateUrlState(parseUrl('?page=routes&a=svc-punch&b=svc-punch'))
+
+    expect([st.a, st.b, st.notFound]).toEqual(['svc-punch', null, { param: 'b', value: 'svc-punch' }])
+  })
+})
