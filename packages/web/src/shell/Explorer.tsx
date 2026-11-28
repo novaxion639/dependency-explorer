@@ -17,6 +17,7 @@ import { ImpactPage } from '../components/resources/ImpactPage'
 import { OwnershipPage } from '../components/ownership/OwnershipPage'
 import { FlowPage } from '../components/flows/FlowPage'
 import { UnitDetail } from '../components/flows/UnitDetail'
+import { RoutesPage } from '../components/routes/RoutesPage'
 import { AppShell } from './AppShell'
 import { NavContext } from './NavLink'
 import { PageErrorBoundary } from './PageErrorBoundary'
@@ -86,6 +87,8 @@ function PageContent({ url, patch }: { url: UrlState; patch: Patch }) {
       return <ImpactPage data={dataset} origin={url.blast} renderer={url.renderer} onRenderer={renderer => patch({ renderer })} onPick={id => patch({ blast: id })} onSelect={node => patch(resourceIds.has(node) ? resourcePatch(node) : selectServicePatch(node))} />
     case 'ownership':
       return <OwnershipPage map={map} focusedTeam={url.team} onFocusTeam={team => patch({ team })} onSelectService={selectService} />
+    case 'routes':
+      return <RoutesPage data={dataset} a={url.a} b={url.b} onPick={(a, b) => patch({ a, b })} />
   }
 }
 

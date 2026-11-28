@@ -1,4 +1,5 @@
 import { ConnectivityMapSchema, ListenerSurfaceSchema, ResourceSurfaceSchema } from '@dependency-explorer/data'
+import type { ConnectivityMap } from '@dependency-explorer/data'
 import type { Dataset } from '../utils/dataset'
 
 export const FRONT = 'skello-app-front'
@@ -26,7 +27,7 @@ const connection = (from: string, to: string, protocol: string, usedEndpoints: s
 const resource = (id: string, kind: string, store: string, extra: object = {}) => ({ id, kind, store, name: id.split(/[.:]/).pop() ?? id, evidence: ['skello-app:db/schema.rb'], ...extra })
 const relation = (resourceId: string, kind: string, serviceName: string, target?: string) => ({ resource: resourceId, relation: kind, service: serviceName, target, grade: 'code' })
 
-export const autoPlanningFlow = {
+const autoPlanningFlow = {
   id: 'auto-planning',
   name: 'AI Auto-Planning',
   description: 'A manager generates a planning.',
@@ -42,7 +43,7 @@ export const autoPlanningFlow = {
   infraEdges: [{ from: 'skello-app (data)', to: 'pg-read' }],
 }
 
-export const routeServices = [
+const routeServices = [
   service(FRONT, 'vue-frontend'),
   service(APP, 'rails-monolith'),
   service(SCHED, 'typescript-microservice', [endpoint('compute', 'POST', '/automatic_assignment/compute')]),
@@ -51,7 +52,7 @@ export const routeServices = [
   service(WS, 'typescript-microservice'),
 ]
 
-export const routeConnections = [
+const routeConnections = [
   connection(FRONT, SCHED, 'rest', ['compute']),
   connection(SCHED, APP, 'rest'),
   connection(SCHED, APP, 'cdc'),
@@ -88,4 +89,34 @@ export const routeDataset: Dataset = {
   listeners: ListenerSurfaceSchema.parse({ listeners: [], writeSites: [], pins }),
   relations: resources.relations,
   notes: {},
+}
+
+const routeMapWith = (connections: object[], flows: object[]): ConnectivityMap => ConnectivityMapSchema.parse({ services: routeServices, connections, flows })
+
+const billingFlow = {
+  id: 'billing-sync', name: 'Billing Sync', description: 'Both sides report to the billing provider.', trigger: { actor: 'system (cron)' }, primaryArea: 'billing',
+  chapters: [{ title: 'Report', summary: 'Both sides report', refs: [FRONT] }],
+  steps: [{ from: FRONT, to: 'stripe', action: 'report usage' }, { from: EMPLOYEES, to: 'stripe', action: 'report seats' }],
+}
+
+export const unconnectedDataset: Dataset = {
+  ...routeDataset,
+  map: routeMapWith(routeConnections.filter((link) => link.to !== EMPLOYEES), [autoPlanningFlow, billingFlow]),
+}
+
+const flowOf = (id: string, steps: Array<[string, string]>) => ({
+  id, name: id, description: id, trigger: { actor: 'manager' }, primaryArea: 'planning',
+  chapters: [{ title: id, summary: id, refs: [steps[0][0]] }],
+  steps: steps.map(([from, to]) => ({ from, to, action: `${from} to ${to}` })),
+})
+
+export function letterDataset(links: Array<[string, string]>, flows: Array<[string, Array<[string, string]>]> = []): Dataset {
+  return {
+    ...routeDataset,
+    map: ConnectivityMapSchema.parse({
+      services: [...new Set(links.flat())].map((name) => service(name, 'typescript-microservice')),
+      connections: links.map(([from, to]) => connection(from, to, 'rest')),
+      flows: flows.map(([id, steps]) => flowOf(id, steps)),
+    }),
+  }
 }
